@@ -606,15 +606,10 @@
                                     $statusLabel = ucfirst($itemStatus);
                                     $creatorName = $item->user ? $item->user->name : ($item->creator ? $item->creator->name : ($currentUser->name ?? '-'));
                                     
-                                    $sigPelaksana = $item->signature_pelaksana;
-                                    if ($sigPelaksana && !str_starts_with($sigPelaksana, 'data:image/')) {
-                                        $sigPelaksana = 'data:image/png;base64,' . $sigPelaksana;
-                                    }
-
-                                    $sigPJ = $item->signature_pj;
-                                    if ($sigPJ && !str_starts_with($sigPJ, 'data:image/')) {
-                                        $sigPJ = 'data:image/png;base64,' . $sigPJ;
-                                    }
+                                    $hasSigPelaksana = !empty($item->has_signature_pelaksana) || !empty($item->signature_pelaksana);
+                                    $hasSigPJ = !empty($item->has_signature_pj) || !empty($item->signature_pj);
+                                    $sigPelaksanaUrl = url('/detail-kegiatan/' . $item->id . '/signature/pelaksana');
+                                    $sigPJUrl = url('/detail-kegiatan/' . $item->id . '/signature/pj');
                                 @endphp
                                 <div class="mobile-activity-card p-3.5 rounded-2xl bg-slate-900/80 border border-slate-700/60 shadow-sm space-y-2.5 transition-all" 
                                      data-status="{{ $itemStatus }}" 
@@ -661,18 +656,18 @@
                                     <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 gap-2">
                                         <!-- Mini Status Tags -->
                                         <div class="flex items-center gap-1.5 flex-wrap">
-                                            @if($sigPelaksana)
+                                            @if($hasSigPelaksana)
                                                 <span class="inline-flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded cursor-pointer" 
-                                                      onclick="showImageModal('{{ $sigPelaksana }}', 'TTD Pelaksana - {{ $item->nama_pelaksana ?? $creatorName }}')">
+                                                      onclick="showImageModal('{{ $sigPelaksanaUrl }}', 'TTD Pelaksana - {{ $item->nama_pelaksana ?? $creatorName }}')">
                                                     <i class="fas fa-check-circle text-[9px]"></i> Pelaksana
                                                 </span>
                                             @else
                                                 <span class="text-[10px] text-slate-500 bg-slate-800/80 px-1.5 py-0.5 rounded">Belum TTD</span>
                                             @endif
 
-                                            @if($sigPJ)
+                                            @if($hasSigPJ)
                                                 <span class="inline-flex items-center gap-1 text-[10px] text-cyan-400 bg-cyan-500/10 border border-cyan-500/25 px-2 py-0.5 rounded cursor-pointer" 
-                                                      onclick="showImageModal('{{ $sigPJ }}', 'TTD Penanggung Jawab - {{ $item->nama_pj ?? 'PJ' }}')">
+                                                      onclick="showImageModal('{{ $sigPJUrl }}', 'TTD Penanggung Jawab - {{ $item->nama_pj ?? 'PJ' }}')">
                                                     <i class="fas fa-shield-check text-[9px]"></i> PJ
                                                 </span>
                                             @endif
@@ -728,15 +723,10 @@
                                             $statusLabel = ucfirst($itemStatus);
                                             $creatorName = $item->user ? $item->user->name : ($item->creator ? $item->creator->name : ($currentUser->name ?? '-'));
                                             
-                                            $sigPelaksana = $item->signature_pelaksana;
-                                            if ($sigPelaksana && !str_starts_with($sigPelaksana, 'data:image/')) {
-                                                $sigPelaksana = 'data:image/png;base64,' . $sigPelaksana;
-                                            }
-
-                                            $sigPJ = $item->signature_pj;
-                                            if ($sigPJ && !str_starts_with($sigPJ, 'data:image/')) {
-                                                $sigPJ = 'data:image/png;base64,' . $sigPJ;
-                                            }
+                                            $hasSigPelaksana = !empty($item->has_signature_pelaksana) || !empty($item->signature_pelaksana);
+                                            $hasSigPJ = !empty($item->has_signature_pj) || !empty($item->signature_pj);
+                                            $sigPelaksanaUrl = url('/detail-kegiatan/' . $item->id . '/signature/pelaksana');
+                                            $sigPJUrl = url('/detail-kegiatan/' . $item->id . '/signature/pj');
                                         @endphp
                                         <tr data-status="{{ $itemStatus }}" data-id="{{ $item->id }}">
                                             <!-- Col 0: No -->
@@ -801,12 +791,12 @@
 
                                             <!-- Col 6: Signature Pelaksana -->
                                             <td class="text-center">
-                                                @if($sigPelaksana)
+                                                @if($hasSigPelaksana)
                                                     <div class="flex flex-col items-center justify-center gap-1.5">
                                                         <div class="signature-box" 
-                                                             onclick="showImageModal('{{ $sigPelaksana }}', 'Tanda Tangan Pelaksana - {{ $item->nama_pelaksana ?? $creatorName }}')"
+                                                             onclick="showImageModal('{{ $sigPelaksanaUrl }}', 'Tanda Tangan Pelaksana - {{ $item->nama_pelaksana ?? $creatorName }}')"
                                                              title="Klik untuk memperbesar">
-                                                            <img src="{{ $sigPelaksana }}" alt="Tanda Tangan Pelaksana">
+                                                            <img src="{{ $sigPelaksanaUrl }}" alt="Tanda Tangan Pelaksana" loading="lazy">
                                                         </div>
                                                         <span class="text-[11px] font-medium text-slate-300 flex items-center justify-center gap-1 max-w-[120px] truncate" title="{{ $item->nama_pelaksana ?? $creatorName }}">
                                                             <i class="fas fa-user-check text-emerald-400 text-[9px] shrink-0"></i>
@@ -820,12 +810,12 @@
 
                                             <!-- Col 7: Signature PJ -->
                                             <td class="text-center">
-                                                @if($sigPJ)
+                                                @if($hasSigPJ)
                                                     <div class="flex flex-col items-center justify-center gap-1.5">
                                                         <div class="signature-box" 
-                                                             onclick="showImageModal('{{ $sigPJ }}', 'Tanda Tangan Penanggung Jawab - {{ $item->nama_pj ?? 'Penanggung Jawab' }}')"
+                                                             onclick="showImageModal('{{ $sigPJUrl }}', 'Tanda Tangan Penanggung Jawab - {{ $item->nama_pj ?? 'Penanggung Jawab' }}')"
                                                              title="Klik untuk memperbesar">
-                                                            <img src="{{ $sigPJ }}" alt="Tanda Tangan PJ">
+                                                            <img src="{{ $sigPJUrl }}" alt="Tanda Tangan PJ" loading="lazy">
                                                         </div>
                                                         <span class="text-[11px] font-medium text-slate-300 flex items-center justify-center gap-1 max-w-[120px] truncate" title="{{ $item->nama_pj ?? 'PJ' }}">
                                                             <i class="fas fa-user-shield text-cyan-400 text-[9px] shrink-0"></i>
@@ -1469,25 +1459,33 @@
             document.getElementById('modalDetailTemuan').textContent = item.hasil_temuan || 'Tidak ada catatan hasil temuan.';
 
             // Signatures
-            let sigPel = item.signature_pelaksana;
-            if (sigPel && !sigPel.startsWith('data:image/')) sigPel = 'data:image/png;base64,' + sigPel;
+            const hasPel = item.has_signature_pelaksana || (item.signature_pelaksana && item.signature_pelaksana.length > 0);
             const pelImg = document.getElementById('modalDetailSigPelaksana');
-            if (sigPel) {
-                pelImg.src = sigPel;
+            if (hasPel) {
+                const pelUrl = (item.signature_pelaksana && item.signature_pelaksana.startsWith('data:image/'))
+                    ? item.signature_pelaksana
+                    : `/detail-kegiatan/${item.id}/signature/pelaksana`;
+                pelImg.src = pelUrl;
                 pelImg.style.display = 'block';
+                pelImg.onclick = () => showImageModal(pelUrl, `TTD Pelaksana - ${item.nama_pelaksana || pegName}`);
             } else {
                 pelImg.style.display = 'none';
+                pelImg.onclick = null;
             }
             document.getElementById('modalDetailNamaPelaksana').textContent = item.nama_pelaksana || pegName || 'Pelaksana';
 
-            let sigPJ = item.signature_pj;
-            if (sigPJ && !sigPJ.startsWith('data:image/')) sigPJ = 'data:image/png;base64,' + sigPJ;
+            const hasPJ = item.has_signature_pj || (item.signature_pj && item.signature_pj.length > 0);
             const pjImg = document.getElementById('modalDetailSigPJ');
-            if (sigPJ) {
-                pjImg.src = sigPJ;
+            if (hasPJ) {
+                const pjUrl = (item.signature_pj && item.signature_pj.startsWith('data:image/'))
+                    ? item.signature_pj
+                    : `/detail-kegiatan/${item.id}/signature/pj`;
+                pjImg.src = pjUrl;
                 pjImg.style.display = 'block';
+                pjImg.onclick = () => showImageModal(pjUrl, `TTD Penanggung Jawab - ${item.nama_pj || 'PJ'}`);
             } else {
                 pjImg.style.display = 'none';
+                pjImg.onclick = null;
             }
             document.getElementById('modalDetailNamaPJ').textContent = item.nama_pj || 'Penanggung Jawab';
 
@@ -1831,9 +1829,10 @@
                             sigPelaksana = 'data:image/png;base64,' + sigPelaksana.trim();
                         }
                     }
-                    if (!sigPelaksana && cells[6]) {
-                        const pImg = cells[6].querySelector('img');
-                        if (pImg) sigPelaksana = await getImageAsBase64(pImg);
+                    if (!sigPelaksana && (itemData.has_signature_pelaksana || cells[6])) {
+                        const pImg = cells[6] ? cells[6].querySelector('img') : null;
+                        const src = pImg ? pImg.src : `/detail-kegiatan/${itemData.id}/signature/pelaksana`;
+                        sigPelaksana = await getImageAsBase64(src);
                     }
 
                     // Signature PJ
@@ -1843,9 +1842,10 @@
                             sigPJ = 'data:image/png;base64,' + sigPJ.trim();
                         }
                     }
-                    if (!sigPJ && cells[7]) {
-                        const pjImg = cells[7].querySelector('img');
-                        if (pjImg) sigPJ = await getImageAsBase64(pjImg);
+                    if (!sigPJ && (itemData.has_signature_pj || cells[7])) {
+                        const pjImg = cells[7] ? cells[7].querySelector('img') : null;
+                        const src = pjImg ? pjImg.src : `/detail-kegiatan/${itemData.id}/signature/pj`;
+                        sigPJ = await getImageAsBase64(src);
                     }
 
                     // Nama Pelaksana

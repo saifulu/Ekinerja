@@ -44,6 +44,9 @@ Route::get('/laporan-kinerja', [DetailJenisKegiatanController::class, 'showLapor
 Route::get('/laporan/rekap-bulanan', [DetailJenisKegiatanController::class, 'showRekapBulanan'])->name('laporan.rekap-bulanan');
 Route::get('/rekap-bulanan', [DetailJenisKegiatanController::class, 'showRekapBulanan'])->name('rekap-bulanan');
 
+// Endpoint ringan stream gambar tanda tangan on-demand (mencegah memory exhaustion)
+Route::get('/detail-kegiatan/{id}/signature/{type}', [DetailJenisKegiatanController::class, 'getSignature'])->name('detail-kegiatan.signature');
+
 // Detail Jenis Kegiatan page - Updated route with server-side pre-population
 Route::get('/jenis-kegiatan/detail', function (\Illuminate\Http\Request $request) {
     $dataParam = $request->query('data');

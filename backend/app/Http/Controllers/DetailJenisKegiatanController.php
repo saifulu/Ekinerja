@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class DetailJenisKegiatanController extends Controller
 {
@@ -511,8 +512,25 @@ class DetailJenisKegiatanController extends Controller
                 return redirect('/login')->with('error', 'User tidak ditemukan.');
             }
             
-            // Filter data berdasarkan NIP yang diberikan
+            // Filter data berdasarkan NIP yang diberikan - Ambil hanya kolom teks tanpa memuat string Base64 raksasa
             $laporanData = DetailJenisKegiatan::with(['creator', 'user'])
+                ->select([
+                    'id',
+                    'jenis_kegiatan',
+                    'nip',
+                    'unit',
+                    'tanggal_dibuat',
+                    'hasil_temuan',
+                    'nama_pelaksana',
+                    'nama_pj',
+                    'dokumentasi',
+                    'status',
+                    'created_by',
+                    'created_at',
+                    'updated_at',
+                    DB::raw('(CASE WHEN signature_pelaksana IS NOT NULL AND TRIM(signature_pelaksana) != "" THEN 1 ELSE 0 END) as has_signature_pelaksana'),
+                    DB::raw('(CASE WHEN signature_pj IS NOT NULL AND TRIM(signature_pj) != "" THEN 1 ELSE 0 END) as has_signature_pj')
+                ])
                 ->where('nip', $userNip)
                 ->orderBy('created_at', 'desc')
                 ->get();
@@ -573,8 +591,16 @@ class DetailJenisKegiatanController extends Controller
                 return redirect('/login')->with('error', 'User tidak ditemukan.');
             }
             
-            // Filter data berdasarkan NIP yang diberikan
-            $laporanData = DetailJenisKegiatan::with(['creator', 'user'])
+            // Filter data berdasarkan NIP yang diberikan - Ambil hanya kolom metrik ringkas tanpa tanda tangan raksasa
+            $laporanData = DetailJenisKegiatan::select([
+                    'id',
+                    'jenis_kegiatan',
+                    'nip',
+                    'unit',
+                    'tanggal_dibuat',
+                    'status',
+                    'created_at'
+                ])
                 ->where('nip', $userNip)
                 ->orderBy('created_at', 'desc')
                 ->get();
@@ -597,6 +623,68 @@ class DetailJenisKegiatanController extends Controller
             \Log::error('Error in showRekapBulanan: ' . $e->getMessage());
             return view('rekap-bulanan')->with('error', 'Terjadi kesalahan saat memuat data rekap bulanan.');
         }
+    }
+
+    /**
+     * Stream gambar tanda tangan secara on-demand dengan HTTP cache headers
+     */
+    public function getSignature(string $id, string $type)
+    {
+        $item = DetailJenisKegiatan::select(['id', 'signature_pelaksana', 'signature_pj'])->find($id);
+        if (!$item) {
+            abort(404);
+        }
+
+        $sig = (in_array(strtolower($type), ['pj', 'signature_pj', 'ka_unit']))
+            ? $item->signature_pj
+            : $item->signature_pelaksana;
+
+        if (empty($sig)) {
+            abort(404);
+        }
+
+        // 1. Format Data URI Base64 (data:image/png;base64,...)
+        if (str_starts_with($sig, 'data:image/')) {
+            $parts = explode(',', $sig, 2);
+            $binary = base64_decode($parts[1] ?? '');
+            if ($binary === false || empty($binary)) {
+                abort(404);
+            }
+            $mime = 'image/png';
+            if (preg_match('/^data:(image\/[a-zA-Z0-9\+\-\.]+);base64/', $parts[0], $matches)) {
+                $mime = $matches[1];
+            }
+            return response($binary, 200, [
+                'Content-Type' => $mime,
+                'Content-Length' => strlen($binary),
+                'Cache-Control' => 'public, max-age=604800, immutable',
+            ]);
+        }
+
+        // 2. Format URL Lengkap
+        if (filter_var($sig, FILTER_VALIDATE_URL)) {
+            return redirect($sig);
+        }
+
+        // 3. Format Path Storage Publik
+        $cleanPath = ltrim(preg_replace('/^storage\//', '', $sig), '/');
+        if (Storage::disk('public')->exists($cleanPath)) {
+            return Storage::disk('public')->response($cleanPath, null, [
+                'Cache-Control' => 'public, max-age=604800, immutable',
+            ]);
+        }
+
+        // 4. Raw Base64 tanpa prefix
+        $binary = base64_decode($sig, true);
+        if ($binary !== false && !empty($binary)) {
+            return response($binary, 200, [
+                'Content-Type' => 'image/png',
+                'Content-Length' => strlen($binary),
+                'Cache-Control' => 'public, max-age=604800, immutable',
+            ]);
+        }
+
+        abort(404);
     }
 
     /**
