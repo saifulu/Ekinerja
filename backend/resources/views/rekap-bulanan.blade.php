@@ -803,6 +803,29 @@
                 const userNip = '{{ $currentUser->nip ?? "" }}';
 
                 // 3. KOP SURAT / HEADER RESMI
+                // Muat Logo Pemerintah Kabupaten Madiun (sebelah kiri kop surat)
+                try {
+                    const logoResp = await fetch('{{ asset("images/logo-madiun.png") }}');
+                    if (logoResp.ok) {
+                        const logoBlob = await logoResp.blob();
+                        const logoDataUrl = await new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.onloadend = () => resolve(reader.result || '');
+                            reader.onerror = () => resolve('');
+                            reader.readAsDataURL(logoBlob);
+                        });
+                        if (logoDataUrl) {
+                            const logoH = 16;
+                            const logoW = 13.8;
+                            const logoX = marginX;
+                            const logoY = 7.5;
+                            doc.addImage(logoDataUrl, 'PNG', logoX, logoY, logoW, logoH);
+                        }
+                    }
+                } catch (logoErr) {
+                    console.warn('Gagal memuat logo Pemkab Madiun:', logoErr);
+                }
+
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(13);
                 doc.setTextColor(15, 23, 42); // slate-900
@@ -1022,8 +1045,8 @@
                     }
                 });
 
-                // 6. BLOK TANDA TANGAN PENGESAHAN
-                let finalY = doc.lastAutoTable ? doc.lastAutoTable.finalY + 8 : 120;
+                // 6. BLOK TANDA TANGAN PENGESAHAN (TANPA TTD / KOSONGAN)
+                let finalY = doc.lastAutoTable ? doc.lastAutoTable.finalY + 10 : 120;
                 if (finalY + 38 > pageHeight - 15) {
                     doc.addPage();
                     finalY = 18;
@@ -1035,50 +1058,32 @@
                     year: 'numeric'
                 });
 
-                const sigBoxW = 85;
-                const sigLeftX = marginX + 15;
-                const sigRightX = pageWidth - marginX - sigBoxW - 15;
+                const leftSigX = marginX + 10;
+                const rightSigX = pageWidth - marginX - 75;
 
-                // TTD Pegawai (Kiri)
-                doc.setFontSize(8);
                 doc.setFont('helvetica', 'normal');
-                doc.setTextColor(71, 85, 105);
-                doc.text('Pegawai yang Bersangkutan,', sigLeftX + (sigBoxW / 2), finalY, { align: 'center' });
-
-                const ttdLineY = finalY + 22;
-                doc.setDrawColor(203, 213, 225);
-                doc.setLineWidth(0.25);
-                doc.line(sigLeftX + 5, ttdLineY, sigLeftX + sigBoxW - 5, ttdLineY);
-
-                doc.setFontSize(8.5);
-                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9);
                 doc.setTextColor(15, 23, 42);
-                doc.text(userName, sigLeftX + (sigBoxW / 2), ttdLineY + 4, { align: 'center' });
 
-                doc.setFontSize(7.5);
-                doc.setFont('helvetica', 'normal');
-                doc.setTextColor(100, 116, 139);
-                doc.text(`NIP. ${userNip || '-'}`, sigLeftX + (sigBoxW / 2), ttdLineY + 7.5, { align: 'center' });
+                // Kiri: Mengetahui / Kepala Seksi Keperawatan
+                doc.text('Mengetahui:', leftSigX, finalY);
+                doc.text('Kepala Seksi Keperawatan', leftSigX, finalY + 5);
+                const namaKasi = 'MISYADI,A.Md.Kep';
+                doc.text(namaKasi, leftSigX, finalY + 28);
+                const kasiWidth = doc.getTextWidth(namaKasi);
+                doc.setDrawColor(15, 23, 42);
+                doc.setLineWidth(0.3);
+                doc.line(leftSigX, finalY + 29, leftSigX + kasiWidth, finalY + 29);
+                doc.text('NIP:196906261992031007', leftSigX, finalY + 33.5);
 
-                // TTD Atasan Langsung (Kanan)
-                doc.setFontSize(8);
-                doc.setFont('helvetica', 'normal');
-                doc.setTextColor(71, 85, 105);
-                doc.text(`${todayFormatted}`, sigRightX + (sigBoxW / 2), finalY - 3.5, { align: 'center' });
-                doc.text('Mengetahui / Menyetujui,', sigRightX + (sigBoxW / 2), finalY, { align: 'center' });
-                doc.text('Atasan Langsung / Penilai Kinerja,', sigRightX + (sigBoxW / 2), finalY + 3.5, { align: 'center' });
-
-                doc.line(sigRightX + 5, ttdLineY, sigRightX + sigBoxW - 5, ttdLineY);
-
-                doc.setFontSize(8.5);
-                doc.setFont('helvetica', 'bold');
-                doc.setTextColor(15, 23, 42);
-                doc.text('( .................................................... )', sigRightX + (sigBoxW / 2), ttdLineY + 4, { align: 'center' });
-
-                doc.setFontSize(7.5);
-                doc.setFont('helvetica', 'normal');
-                doc.setTextColor(100, 116, 139);
-                doc.text('NIP. ................................................', sigRightX + (sigBoxW / 2), ttdLineY + 7.5, { align: 'center' });
+                // Kanan: Pegawai yang Bersangkutan
+                doc.text(`Madiun, ${todayFormatted}`, rightSigX, finalY);
+                doc.text('Pegawai yang Bersangkutan', rightSigX, finalY + 5);
+                const namaPegawaiTtd = userName || 'Pegawai';
+                doc.text(namaPegawaiTtd, rightSigX, finalY + 28);
+                const pegawaiWidth = doc.getTextWidth(namaPegawaiTtd);
+                doc.line(rightSigX, finalY + 29, rightSigX + pegawaiWidth, finalY + 29);
+                doc.text(`NIP:${userNip || '-'}`, rightSigX, finalY + 33.5);
 
                 // 7. RUNNING HEADER & RUNNING FOOTER
                 const totalPages = doc.internal.getNumberOfPages();
