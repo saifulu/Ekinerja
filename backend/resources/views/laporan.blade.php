@@ -1738,6 +1738,29 @@
                 const userNip = '{{ $currentUser->nip ?? "" }}';
                 
                 // 1. KOP SURAT / HEADER RESMI
+                // Muat Logo Pemerintah Kabupaten Madiun (sebelah kiri kop surat)
+                try {
+                    const logoResp = await fetch('{{ asset("images/logo-madiun.png") }}');
+                    if (logoResp.ok) {
+                        const logoBlob = await logoResp.blob();
+                        const logoDataUrl = await new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.onloadend = () => resolve(reader.result || '');
+                            reader.onerror = () => resolve('');
+                            reader.readAsDataURL(logoBlob);
+                        });
+                        if (logoDataUrl) {
+                            const logoH = 16;
+                            const logoW = 13.8;
+                            const logoX = marginX;
+                            const logoY = 7.5;
+                            doc.addImage(logoDataUrl, 'PNG', logoX, logoY, logoW, logoH);
+                        }
+                    }
+                } catch (logoErr) {
+                    console.warn('Gagal memuat logo Pemkab Madiun:', logoErr);
+                }
+
                 doc.setFont('helvetica', 'bold');
                 doc.setFontSize(13);
                 doc.setTextColor(15, 23, 42); // slate-900
@@ -2215,6 +2238,45 @@
                         }
                     }
                 });
+
+                // 5b. BLOK TANDA TANGAN PENGESAHAN (TANPA TTD / KOSONGAN)
+                let sigY = (doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : 120) + 10;
+                if (sigY + 38 > pageHeight - 14) {
+                    doc.addPage();
+                    sigY = 18;
+                }
+
+                const leftSigX = marginX + 10;
+                const rightSigX = pageWidth - marginX - 75;
+                const ttdDateStr = new Date().toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(15, 23, 42);
+
+                // Kiri: Mengetahui / Kepala Seksi Keperawatan
+                doc.text('Mengetahui:', leftSigX, sigY);
+                doc.text('Kepala Seksi Keperawatan', leftSigX, sigY + 5);
+                const namaKasi = 'MISYADI,A.Md.Kep';
+                doc.text(namaKasi, leftSigX, sigY + 28);
+                const kasiWidth = doc.getTextWidth(namaKasi);
+                doc.setDrawColor(15, 23, 42);
+                doc.setLineWidth(0.3);
+                doc.line(leftSigX, sigY + 29, leftSigX + kasiWidth, sigY + 29);
+                doc.text('NIP:196906261992031007', leftSigX, sigY + 33.5);
+
+                // Kanan: Pegawai yang Bersangkutan
+                doc.text(`Madiun, ${ttdDateStr}`, rightSigX, sigY);
+                doc.text('Pegawai yang Bersangkutan', rightSigX, sigY + 5);
+                const namaPegawaiTtd = userName || 'Pegawai';
+                doc.text(namaPegawaiTtd, rightSigX, sigY + 28);
+                const pegawaiWidth = doc.getTextWidth(namaPegawaiTtd);
+                doc.line(rightSigX, sigY + 29, rightSigX + pegawaiWidth, sigY + 29);
+                doc.text(`NIP:${userNip || '-'}`, rightSigX, sigY + 33.5);
 
                 // 6. LAMPIRAN DOKUMENTASI FOTO KEGIATAN (GRID RESMI 2-KOLOM)
                 const rowsWithMultiplePhotos = processedRows.filter(r => r.dokumentasiData && r.dokumentasiData.length > 1);

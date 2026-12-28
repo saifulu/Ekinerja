@@ -567,7 +567,14 @@ class DetailJenisKegiatanController extends Controller
     
         } catch (\Exception $e) {
             \Log::error('Error in showLaporanKinerja: ' . $e->getMessage());
-            return view('laporan-kinerja')->with('error', 'Terjadi kesalahan saat memuat data laporan kinerja.');
+            return view('laporan-kinerja', [
+                'laporanData' => collect(),
+                'statusStats' => ['draft' => 0, 'submitted' => 0, 'approved' => 0, 'rejected' => 0],
+                'unitStats' => collect(),
+                'jenisKegiatanStats' => collect(),
+                'recentActivities' => collect(),
+                'currentUser' => $currentUser ?? null,
+            ])->with('error', 'Terjadi kesalahan saat memuat data laporan kinerja.');
         }
     }
 
