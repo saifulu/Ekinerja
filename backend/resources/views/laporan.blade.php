@@ -714,6 +714,7 @@
                                         <th style="width: 130px;">Unit</th>
                                         <th style="width: 135px;">Tanggal Dibuat</th>
                                         <th style="width: 190px;">Hasil Temuan</th>
+                                        <th style="width: 135px;">Monitoring/Evaluasi</th>
                                         <th style="width: 130px;" class="text-center">Signature Pelaksana</th>
                                         <th style="width: 130px;" class="text-center">Signature PJ</th>
                                         <th style="width: 110px;" class="text-center">Dokumentasi</th>
@@ -795,6 +796,22 @@
                                                     </div>
                                                 @else
                                                     <span class="text-slate-500 text-xs italic">Tidak ada catatan</span>
+                                                @endif
+                                            </td>
+
+                                            <!-- Col 6: Monitoring/Evaluasi -->
+                                            <td>
+                                                @php $monEval = $item->monitoring_evaluasi ?? '-'; @endphp
+                                                @if($monEval === 'Monitoring')
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-300 border border-sky-500/20 text-xs font-medium whitespace-nowrap">
+                                                        <i class="fas fa-eye text-[10px]"></i> Monitoring
+                                                    </span>
+                                                @elseif($monEval === 'Evaluasi')
+                                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-300 border border-violet-500/20 text-xs font-medium whitespace-nowrap">
+                                                        <i class="fas fa-clipboard-check text-[10px]"></i> Evaluasi
+                                                    </span>
+                                                @else
+                                                    <span class="text-slate-400 text-xs font-medium">-</span>
                                                 @endif
                                             </td>
 
@@ -1931,6 +1948,9 @@
                     // Hasil Temuan / Uraian
                     let hasilTemuan = (itemData.hasil_temuan || (cells[5] ? cells[5].textContent.replace(/\s+/g, ' ').trim() : '-'));
 
+                    // Monitoring / Evaluasi
+                    let monitoringEvaluasi = (itemData.monitoring_evaluasi || (cells[6] ? cells[6].textContent.replace(/\s+/g, ' ').trim() : '-')) || '-';
+
                     // Signature Pelaksana
                     let sigPelaksana = itemData.signature_pelaksana || '';
                     if (sigPelaksana && !sigPelaksana.startsWith('data:image/')) {
@@ -1938,8 +1958,8 @@
                             sigPelaksana = 'data:image/png;base64,' + sigPelaksana.trim();
                         }
                     }
-                    if (!sigPelaksana && cells[6]) {
-                        const pImg = cells[6].querySelector('img');
+                    if (!sigPelaksana && cells[7]) {
+                        const pImg = cells[7].querySelector('img');
                         if (pImg) sigPelaksana = await getImageAsBase64(pImg);
                     }
 
@@ -1950,8 +1970,8 @@
                             sigPJ = 'data:image/png;base64,' + sigPJ.trim();
                         }
                     }
-                    if (!sigPJ && cells[7]) {
-                        const pjImg = cells[7].querySelector('img');
+                    if (!sigPJ && cells[8]) {
+                        const pjImg = cells[8].querySelector('img');
                         if (pjImg) sigPJ = await getImageAsBase64(pjImg);
                     }
 
@@ -1960,8 +1980,8 @@
                     if (!namaPelaksana) {
                         if (itemData.user && itemData.user.name) namaPelaksana = itemData.user.name.trim();
                         else if (itemData.creator && itemData.creator.name) namaPelaksana = itemData.creator.name.trim();
-                        else if (cells[6]) {
-                            const pSpan = cells[6].querySelector('span.truncate') || cells[6].querySelector('span');
+                        else if (cells[7]) {
+                            const pSpan = cells[7].querySelector('span.truncate') || cells[7].querySelector('span');
                             const pText = pSpan ? pSpan.textContent.trim() : '';
                             if (pText && !pText.toLowerCase().includes('belum ttd')) namaPelaksana = pText;
                         }
@@ -1970,8 +1990,8 @@
 
                     // Nama PJ
                     let namaPJ = (itemData.nama_pj || '').trim();
-                    if (!namaPJ && cells[7]) {
-                        const pjSpan = cells[7].querySelector('span.truncate') || cells[7].querySelector('span');
+                    if (!namaPJ && cells[8]) {
+                        const pjSpan = cells[8].querySelector('span.truncate') || cells[8].querySelector('span');
                         const pjText = pjSpan ? pjSpan.textContent.trim() : '';
                         if (pjText && !pjText.toLowerCase().includes('belum ttd')) namaPJ = pjText;
                     }
@@ -1979,8 +1999,8 @@
 
                     // Dokumentasi Foto
                     let docImagesData = [];
-                    if (cells[8]) {
-                        const docImgs = cells[8].querySelectorAll('img');
+                    if (cells[9]) {
+                        const docImgs = cells[9].querySelectorAll('img');
                         for (const img of docImgs) {
                             const dData = await getImageAsBase64(img);
                             if (dData) docImagesData.push(dData);
@@ -2007,6 +2027,7 @@
                         statusKey: statusKey,
                         unit: unit,
                         hasilTemuan: hasilTemuan,
+                        monitoringEvaluasi: monitoringEvaluasi,
                         signaturePelaksanaData: sigPelaksana,
                         signaturePJData: sigPJ,
                         namaPelaksana: namaPelaksana,
@@ -2024,6 +2045,7 @@
                     row.jenisKegiatan,
                     row.unit,
                     row.hasilTemuan,
+                    row.monitoringEvaluasi,
                     '', // Tanda Tangan Pelaksana (di-render visual di didDrawCell)
                     '', // Tanda Tangan PJ (di-render visual di didDrawCell)
                     ''  // Dokumentasi (di-render visual di didDrawCell)
@@ -2037,6 +2059,7 @@
                         'Jenis Kegiatan',
                         'Ruang/Unit',
                         'Uraian Hasil Temuan',
+                        'Monitoring/Evaluasi',
                         'Tanda Tangan Pelaksana',
                         'Tanda Tangan PJ',
                         'Dokumentasi'
@@ -2067,13 +2090,14 @@
                     },
                     columnStyles: {
                         0: { halign: 'center', cellWidth: 10, valign: 'middle' },
-                        1: { halign: 'center', cellWidth: 26, valign: 'middle' },
-                        2: { halign: 'left', cellWidth: 48, valign: 'top' },
-                        3: { halign: 'center', cellWidth: 24, valign: 'middle' },
-                        4: { halign: 'left', cellWidth: 53, valign: 'top' },
-                        5: { halign: 'center', cellWidth: 37, valign: 'middle' },
-                        6: { halign: 'center', cellWidth: 37, valign: 'middle' },
-                        7: { halign: 'center', cellWidth: 34, valign: 'middle' }
+                        1: { halign: 'center', cellWidth: 24, valign: 'middle' },
+                        2: { halign: 'left', cellWidth: 42, valign: 'top' },
+                        3: { halign: 'center', cellWidth: 22, valign: 'middle' },
+                        4: { halign: 'left', cellWidth: 43, valign: 'top' },
+                        5: { halign: 'center', cellWidth: 26, valign: 'middle' },
+                        6: { halign: 'center', cellWidth: 34, valign: 'middle' },
+                        7: { halign: 'center', cellWidth: 34, valign: 'middle' },
+                        8: { halign: 'center', cellWidth: 34, valign: 'middle' }
                     },
                     margin: { left: marginX, right: marginX, top: 14, bottom: 14 },
                     tableWidth: 'wrap',
@@ -2114,8 +2138,8 @@
                             doc.text(stConf.label, badgeX + (badgeW / 2), badgeY + 3.2, { align: 'center' });
                         }
 
-                        // --- KOLOM 5: TANDA TANGAN PELAKSANA & NAMA TERANG JELAS ---
-                        if (data.column.index === 5) {
+                        // --- KOLOM 6: TANDA TANGAN PELAKSANA & NAMA TERANG JELAS ---
+                        if (data.column.index === 6) {
                             // 1. Gambar TTD Pelaksana
                             if (row.signaturePelaksanaData) {
                                 try {
@@ -2157,8 +2181,8 @@
                             doc.text('Pelaksana Kegiatan', centerX, roleY, { align: 'center' });
                         }
 
-                        // --- KOLOM 6: TANDA TANGAN PJ & NAMA TERANG JELAS ---
-                        if (data.column.index === 6) {
+                        // --- KOLOM 7: TANDA TANGAN PJ & NAMA TERANG JELAS ---
+                        if (data.column.index === 7) {
                             // 1. Gambar TTD PJ
                             if (row.signaturePJData) {
                                 try {
@@ -2200,8 +2224,8 @@
                             doc.text('Penanggung Jawab', centerX, roleY, { align: 'center' });
                         }
 
-                        // --- KOLOM 7: DOKUMENTASI KEGIATAN DENGAN BORDER & BADGE ---
-                        if (data.column.index === 7) {
+                        // --- KOLOM 8: DOKUMENTASI KEGIATAN DENGAN BORDER & BADGE ---
+                        if (data.column.index === 8) {
                             if (row.dokumentasiData && row.dokumentasiData.length > 0) {
                                 try {
                                     const docImg = row.dokumentasiData[0];

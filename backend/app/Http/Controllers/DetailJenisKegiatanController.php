@@ -70,6 +70,7 @@ class DetailJenisKegiatanController extends Controller
             'unit' => $isDraft ? 'nullable|string|max:255' : 'required|string|max:255',
             'tanggal_dibuat' => $isDraft ? 'nullable|date' : 'required|date',
             'hasil_temuan' => 'nullable|string',
+            'monitoring_evaluasi' => 'nullable|in:-,Monitoring,Evaluasi',
             'signature_pelaksana' => 'nullable|string',
             'signature_pj' => 'nullable|string',
             'nama_pelaksana' => 'nullable|string|max:255',
@@ -222,6 +223,9 @@ class DetailJenisKegiatanController extends Controller
             if (\Illuminate\Support\Facades\Schema::hasColumn('detail_jenis_kegiatan', 'nama_pj')) {
                 $dataToCreate['nama_pj'] = $request->nama_pj ?? $request->nama_ka_unit;
             }
+            if (\Illuminate\Support\Facades\Schema::hasColumn('detail_jenis_kegiatan', 'monitoring_evaluasi')) {
+                $dataToCreate['monitoring_evaluasi'] = $request->input('monitoring_evaluasi') ?: '-';
+            }
 
             $detailKegiatan = DetailJenisKegiatan::create($dataToCreate);
             
@@ -300,6 +304,7 @@ class DetailJenisKegiatanController extends Controller
             'unit' => $isDraft ? 'nullable|string|max:255' : 'sometimes|required|string|max:255',
             'tanggal_dibuat' => 'sometimes|nullable|date',
             'hasil_temuan' => 'nullable|string',
+            'monitoring_evaluasi' => 'nullable|in:-,Monitoring,Evaluasi',
             'signature_pelaksana' => 'nullable|string',
             'signature_pj' => 'nullable|string',
             'nama_pelaksana' => 'nullable|string|max:255',
@@ -376,6 +381,9 @@ class DetailJenisKegiatanController extends Controller
             } elseif ($request->has('nama_ka_unit')) {
                 $updateData['nama_pj'] = $request->input('nama_ka_unit');
             }
+        }
+        if (\Illuminate\Support\Facades\Schema::hasColumn('detail_jenis_kegiatan', 'monitoring_evaluasi') && $request->has('monitoring_evaluasi')) {
+            $updateData['monitoring_evaluasi'] = $request->input('monitoring_evaluasi') ?: '-';
         }
 
         // Handle Documentation (Existing + New Captured + New Uploaded)
@@ -521,6 +529,7 @@ class DetailJenisKegiatanController extends Controller
                     'unit',
                     'tanggal_dibuat',
                     'hasil_temuan',
+                    'monitoring_evaluasi',
                     'nama_pelaksana',
                     'nama_pj',
                     'dokumentasi',

@@ -1488,6 +1488,18 @@
                                 <textarea class="form-control" id="hasilTemuan" name="hasil_temuan" rows="4" placeholder="Deskripsikan hasil temuan atau kegiatan yang dilakukan..."></textarea>
                             </div>
 
+                            <!-- Monitoring / Evaluasi -->
+                            <div class="col-12 mb-3">
+                                <label for="monitoringEvaluasi" class="form-label">
+                                    <i class="fas fa-clipboard-check me-2"></i>Monitoring / Evaluasi
+                                </label>
+                                <select class="form-select" id="monitoringEvaluasi" name="monitoring_evaluasi">
+                                    <option value="-" selected>-</option>
+                                    <option value="Monitoring">Monitoring</option>
+                                    <option value="Evaluasi">Evaluasi</option>
+                                </select>
+                            </div>
+
                             <!-- Dokumentasi Section -->
                             <div class="col-12 mb-4">
                                 <div class="documentation-section">
@@ -2438,6 +2450,9 @@
             const hasilTemuan = document.getElementById('hasilTemuan')?.value || '';
             if (hasilTemuan) formData.append('hasil_temuan', hasilTemuan);
 
+            const monitoringEvaluasi = document.getElementById('monitoringEvaluasi')?.value || '-';
+            formData.append('monitoring_evaluasi', monitoringEvaluasi);
+
             if (signatures?.petugas) formData.append('signature_pelaksana', signatures.petugas);
             if (signatures?.kaUnit) formData.append('signature_pj', signatures.kaUnit);
 
@@ -2647,6 +2662,10 @@
                         const temuanEl = document.getElementById('hasilTemuan');
                         if (temuanEl) temuanEl.value = editData.hasil_temuan;
                     }
+
+                    // Pre-fill Monitoring / Evaluasi
+                    const monEvalEl = document.getElementById('monitoringEvaluasi');
+                    if (monEvalEl) monEvalEl.value = editData.monitoring_evaluasi || '-';
 
                     // Pre-fill Signee Names
                     const petugasNameInput = document.getElementById('petugasNameInput');

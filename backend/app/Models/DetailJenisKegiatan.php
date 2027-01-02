@@ -18,6 +18,7 @@ class DetailJenisKegiatan extends Model
         'unit',
         'tanggal_dibuat',
         'hasil_temuan',
+        'monitoring_evaluasi',
         'signature_pelaksana',
         'signature_pj',
         'nama_pelaksana',
