@@ -1488,14 +1488,14 @@
                                 <textarea class="form-control" id="hasilTemuan" name="hasil_temuan" rows="4" placeholder="Deskripsikan hasil temuan atau kegiatan yang dilakukan..."></textarea>
                             </div>
 
-                            <!-- Monitoring / Evaluasi -->
+                            <!-- Tindak Lanjut / Evaluasi -->
                             <div class="col-12 mb-3">
                                 <label for="monitoringEvaluasi" class="form-label">
-                                    <i class="fas fa-clipboard-check me-2"></i>Monitoring / Evaluasi
+                                    <i class="fas fa-clipboard-check me-2"></i>Tindak Lanjut / Evaluasi
                                 </label>
                                 <select class="form-select" id="monitoringEvaluasi" name="monitoring_evaluasi">
                                     <option value="-" selected>-</option>
-                                    <option value="Monitoring">Monitoring</option>
+                                    <option value="Tindak Lanjut">Tindak Lanjut</option>
                                     <option value="Evaluasi">Evaluasi</option>
                                 </select>
                             </div>

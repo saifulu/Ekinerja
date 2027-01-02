@@ -714,7 +714,7 @@
                                         <th style="width: 130px;">Unit</th>
                                         <th style="width: 135px;">Tanggal Dibuat</th>
                                         <th style="width: 190px;">Hasil Temuan</th>
-                                        <th style="width: 135px;">Monitoring/Evaluasi</th>
+                                        <th style="width: 135px;">Tindak Lanjut/Evaluasi</th>
                                         <th style="width: 130px;" class="text-center">Signature Pelaksana</th>
                                         <th style="width: 130px;" class="text-center">Signature PJ</th>
                                         <th style="width: 110px;" class="text-center">Dokumentasi</th>
@@ -794,12 +794,12 @@
                                                 @endif
                                             </td>
 
-                                            <!-- Col 6: Monitoring/Evaluasi -->
+                                            <!-- Col 6: Tindak Lanjut/Evaluasi -->
                                             <td>
                                                 @php $monEval = $item->monitoring_evaluasi ?? '-'; @endphp
-                                                @if($monEval === 'Monitoring')
+                                                @if($monEval === 'Tindak Lanjut')
                                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-300 border border-sky-500/20 text-xs font-medium whitespace-nowrap">
-                                                        <i class="fas fa-eye text-[10px]"></i> Monitoring
+                                                        <i class="fas fa-share-square text-[10px]"></i> Tindak Lanjut
                                                     </span>
                                                 @elseif($monEval === 'Evaluasi')
                                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-500/10 text-violet-300 border border-violet-500/20 text-xs font-medium whitespace-nowrap">
@@ -1012,10 +1012,10 @@
                         <div class="text-slate-200 whitespace-pre-line leading-relaxed text-xs sm:text-sm" id="modalDetailTemuan">-</div>
                     </div>
 
-                    <!-- Monitoring / Evaluasi -->
+                    <!-- Tindak Lanjut / Evaluasi -->
                     <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 flex items-center justify-between">
                         <span class="text-[11px] font-semibold text-sky-400 uppercase tracking-wider">
-                            <i class="fas fa-clipboard-check mr-1"></i> Monitoring / Evaluasi
+                            <i class="fas fa-clipboard-check mr-1"></i> Tindak Lanjut / Evaluasi
                         </span>
                         <span class="text-white font-semibold text-xs sm:text-sm" id="modalDetailMonEval">-</span>
                     </div>
@@ -1989,7 +1989,7 @@
                         'Jenis Kegiatan',
                         'Ruang/Unit',
                         'Uraian Hasil Temuan',
-                        'Monitoring/Evaluasi',
+                        'Tindak Lanjut/Evaluasi',
                         'Tanda Tangan Pelaksana',
                         'Tanda Tangan PJ',
                         'Dokumentasi'
